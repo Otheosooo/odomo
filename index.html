@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Odomo">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <title>Odomo — Трекер смен</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Frosted Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a9 9 0 1 0 9 9"></path>
+              <path d="M12 7v5l3.5 2"></path>
+              <circle cx="19" cy="5" r="2.2" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">Odomo</h1>
+            <p class="brand-subtitle">Трекер смен</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Настройки">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 .92-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51.92H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+      <!-- ==================== SCREEN 1: SHIFT ==================== -->
+      <section id="screen-shift" class="screen is-active" aria-label="Смена">
+        <!-- Live Calculation Hero Card -->
+        <div class="card calc-card">
+          <div class="calc-hero-top">
+            <div class="calc-primary-metric">
+              <span class="calc-label">Пробег факт</span>
+              <span id="calc-distance" class="calc-value-lg">0.0 км</span>
+            </div>
+            <div class="calc-primary-metric calc-primary-right">
+              <span class="calc-label">Расхождение с прил.</span>
+              <span id="calc-discrepancy" class="calc-value-lg">0.0 км</span>
+            </div>
+          </div>
+
+          <div class="calc-note-row">
+            <span id="calc-discrepancy-note" class="calc-discrepancy-note status-neutral">Введите пробег для расчёта</span>
+          </div>
+
+          <div class="calc-divider"></div>
+
+          <div class="calc-sub-grid">
+            <div class="calc-sub-item">
+              <span class="calc-sub-label">Потрачено бензина</span>
+              <span id="calc-fuel-used" class="calc-sub-value">0.00 л</span>
+            </div>
+            <div class="calc-sub-item">
+              <span class="calc-sub-label">Затраты на бензин</span>
+              <span id="calc-fuel-cost" class="calc-sub-value">0.00 ₴</span>
+            </div>
+            <div class="calc-sub-item">
+              <span class="calc-sub-label">Стоимость 1 км</span>
+              <span id="calc-cost-per-km" class="calc-sub-value">0.00 ₴/км</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Validation Banner -->
+        <div id="shift-error" class="form-error" role="alert" hidden></div>
+
+        <!-- Shift Form Card -->
+        <form id="shift-form" class="card form-card" novalidate>
+          <div class="form-group">
+            <label for="input-shift-date" class="field-label">Дата смены</label>
+            <input type="date" id="input-shift-date" class="field-input">
+          </div>
+
+          <div class="form-group">
+            <div class="field-label-row">
+              <label for="input-odo-start" class="field-label">Одометр в начале смены (км)</label>
+              <button type="button" id="btn-fill-last-odo" class="quick-fill-btn" hidden></button>
+            </div>
+            <input type="number" id="input-odo-start" class="field-input" step="any" inputmode="decimal" placeholder="Например, 142500">
+          </div>
+
+          <div class="form-group">
+            <label for="input-odo-end" class="field-label">Одометр в конце смены (км)</label>
+            <input type="number" id="input-odo-end" class="field-input" step="any" inputmode="decimal" placeholder="Например, 142685">
+          </div>
+
+          <div class="form-group">
+            <label for="input-odo-app" class="field-label">Одометр приложение (км)</label>
+            <input type="number" id="input-odo-app" class="field-input" step="any" inputmode="decimal" placeholder="Пробег по приложению">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="input-fuel-consumption" class="field-label">Расход (л/100 км)</label>
+              <input type="number" id="input-fuel-consumption" class="field-input" step="any" inputmode="decimal" placeholder="8.5">
+            </div>
+            <div class="form-group">
+              <label for="input-fuel-price" class="field-label">Цена за литр (<span id="label-fuel-price-currency">₴</span>)</label>
+              <input type="number" id="input-fuel-price" class="field-input" step="any" inputmode="decimal" placeholder="55">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-shift-note" class="field-label">Комментарий (необязательно)</label>
+            <input type="text" id="input-shift-note" class="field-input" maxlength="140" placeholder="Район, заметки по смене...">
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="btn-save-shift" class="btn btn-primary btn-block">Сохранить смену</button>
+            <button type="button" id="btn-reset-shift" class="btn btn-secondary btn-block">Очистить поля</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ==================== SCREEN 2: MONTH ==================== -->
+      <section id="screen-month" class="screen" aria-label="Месяц">
+        <div class="section-top-row">
+          <h2 id="month-title" class="section-title">Текущий месяц</h2>
+          <button type="button" id="btn-open-archive" class="btn btn-chip">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+              <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"></path>
+              <path d="M10 12h4"></path>
+            </svg>
+            <span>Архив</span>
+            <span id="archive-count" class="count-badge">0</span>
+          </button>
+        </div>
+
+        <div id="month-archive-banner" class="archive-banner" hidden>
+          <div class="archive-banner-text">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 8v4l2.5 2.5"></path>
+            </svg>
+            <span>Просмотр архива</span>
+          </div>
+          <button type="button" id="btn-back-current-month" class="btn btn-sm">К текущему месяцу</button>
+        </div>
+
+        <!-- 4-Card KPI Grid -->
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">Смен за месяц</span>
+            <span id="month-kpi-shifts" class="kpi-value">0</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Пробег факт</span>
+            <span id="month-kpi-distance" class="kpi-value">0.0 км</span>
+            <span id="month-kpi-app-distance" class="kpi-sub"></span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Расхождение</span>
+            <span id="month-kpi-discrepancy" class="kpi-value">0.0 км</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Затраты на бензин</span>
+            <span id="month-kpi-fuel-cost" class="kpi-value">0 ₴</span>
+            <span id="month-kpi-fuel-liters" class="kpi-sub"></span>
+          </div>
+        </div>
+
+        <!-- Activity Chart Card -->
+        <div class="card chart-card">
+          <div class="chart-header">
+            <h3 class="card-title">Активность за месяц</h3>
+            <div class="segmented-control" role="group" aria-label="Метрика графика">
+              <button type="button" class="chart-toggle-btn is-active" data-metric="distance">Пробег</button>
+              <button type="button" class="chart-toggle-btn" data-metric="fuel">Бензин</button>
+            </div>
+          </div>
+          <div id="chart-day-info" class="chart-day-info">Нажмите на столбик дня для деталей</div>
+          <div id="month-chart-container" class="chart-container"></div>
+        </div>
+
+        <!-- Shift History Section -->
+        <div class="history-section">
+          <div class="section-sub-row">
+            <h3 class="subsection-title">История смен</h3>
+            <span id="month-shifts-count" class="count-badge">0</span>
+          </div>
+          <div id="month-shifts-list" class="shifts-list"></div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: SALARY ==================== -->
+      <section id="screen-salary" class="screen" aria-label="Зарплата">
+        <!-- Month Switcher -->
+        <div class="month-switcher">
+          <button type="button" id="btn-salary-prev-month" class="icon-btn" aria-label="Предыдущий месяц">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <div id="salary-month-label" class="month-switcher-label">Текущий месяц</div>
+          <button type="button" id="btn-salary-next-month" class="icon-btn" aria-label="Следующий месяц">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Net Income Hero Card -->
+        <div class="card salary-hero">
+          <div class="salary-hero-head">
+            <span class="salary-hero-label">Итоговый чистый доход</span>
+            <div id="salary-net-income" class="salary-hero-total">0 ₴</div>
+          </div>
+          <div class="salary-breakdown">
+            <div class="salary-breakdown-row">
+              <span class="salary-breakdown-label">Всего получено за месяц</span>
+              <span id="salary-total-received" class="salary-breakdown-val">0 ₴</span>
+            </div>
+            <div class="salary-breakdown-row">
+              <span class="salary-breakdown-label">Зарплата (7 и 22)</span>
+              <span id="salary-total-salary" class="salary-breakdown-val">0 ₴</span>
+            </div>
+            <div class="salary-breakdown-row">
+              <span class="salary-breakdown-label">Компенсация бензина</span>
+              <span id="salary-total-fuel-comp" class="salary-breakdown-val">0 ₴</span>
+            </div>
+            <div class="salary-breakdown-divider"></div>
+            <div class="salary-breakdown-split">
+              <div class="salary-mini-stat">
+                <span class="salary-breakdown-label">В среднем за смену</span>
+                <span id="salary-per-shift" class="salary-breakdown-val">0 ₴</span>
+              </div>
+              <div class="salary-mini-stat">
+                <span class="salary-breakdown-label">Доход за 1 км</span>
+                <span id="salary-per-km" class="salary-breakdown-val">0 ₴/км</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fuel Coverage Card -->
+        <div class="card fuel-coverage-card">
+          <div class="coverage-header">
+            <h3 class="card-title">Покрытие бензина</h3>
+            <span id="salary-fuel-coverage-pct" class="coverage-pill">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div id="salary-fuel-progress-bar" class="progress-fill" style="width: 0%;"></div>
+          </div>
+          <div class="coverage-stats">
+            <div class="coverage-row">
+              <span class="coverage-label">Потрачено на бензин (из смен)</span>
+              <span id="salary-fuel-spent" class="coverage-value">0 ₴</span>
+            </div>
+            <div class="coverage-row">
+              <span class="coverage-label">Компенсировано</span>
+              <span id="salary-fuel-comp-display" class="coverage-value">0 ₴</span>
+            </div>
+            <div class="coverage-row coverage-row-balance">
+              <span class="coverage-label">Итог по бензину</span>
+              <span id="salary-fuel-balance" class="coverage-balance status-neutral">0 ₴</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payout 7th Card -->
+        <div class="card payout-card">
+          <div class="payout-header">
+            <div class="payout-title-group">
+              <span class="payout-day-badge">7</span>
+              <h3 class="card-title">Выплата 7-го числа</h3>
+            </div>
+            <span id="sal7-subtotal" class="payout-subtotal">0 ₴</span>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="input-sal7-salary" class="field-label">Зарплата</label>
+              <input type="number" id="input-sal7-salary" class="field-input" step="any" inputmode="decimal" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label for="input-sal7-fuel" class="field-label">Компенсация бензина</label>
+              <input type="number" id="input-sal7-fuel" class="field-input" step="any" inputmode="decimal" placeholder="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Payout 22nd Card -->
+        <div class="card payout-card">
+          <div class="payout-header">
+            <div class="payout-title-group">
+              <span class="payout-day-badge">22</span>
+              <h3 class="card-title">Выплата 22-го числа</h3>
+            </div>
+            <span id="sal22-subtotal" class="payout-subtotal">0 ₴</span>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="input-sal22-salary" class="field-label">Зарплата</label>
+              <input type="number" id="input-sal22-salary" class="field-input" step="any" inputmode="decimal" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label for="input-sal22-fuel" class="field-label">Компенсация бензина</label>
+              <input type="number" id="input-sal22-fuel" class="field-input" step="any" inputmode="decimal" placeholder="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Salary Footer -->
+        <div class="salary-footer">
+          <span id="salary-save-status" class="save-status">Сохраняется автоматически</span>
+          <button type="button" id="btn-save-salary" class="btn btn-primary btn-block">Сохранить выплаты</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Bar -->
+    <nav class="tab-bar" role="tablist" aria-label="Разделы приложения">
+      <button type="button" class="tab-btn is-active" data-tab="shift" role="tab" aria-selected="true">
+        <span class="tab-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 12l4-3"></path>
+            <path d="M7.5 16.5a6.5 6.5 0 0 1 9 0"></path>
+          </svg>
+        </span>
+        <span class="tab-label">Смена</span>
+      </button>
+
+      <button type="button" class="tab-btn" data-tab="month" role="tab" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="17" rx="3"></rect>
+            <line x1="8" y1="2.5" x2="8" y2="6"></line>
+            <line x1="16" y1="2.5" x2="16" y2="6"></line>
+            <line x1="3" y1="9.5" x2="21" y2="9.5"></line>
+            <path d="M8 16v-2"></path>
+            <path d="M12 16v-4"></path>
+            <path d="M16 16v-3"></path>
+          </svg>
+        </span>
+        <span class="tab-label">Месяц</span>
+      </button>
+
+      <button type="button" class="tab-btn" data-tab="salary" role="tab" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="6" width="19" height="13" rx="2.5"></rect>
+            <path d="M2.5 10h19"></path>
+            <circle cx="16.5" cy="14.5" r="1.4" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </span>
+        <span class="tab-label">Зарплата</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL 1: EDIT SHIFT ==================== -->
+  <div id="modal-edit-shift" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-edit-shift-title" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="modal-edit-shift-title" class="modal-title">Редактировать смену</h2>
+        <button type="button" id="btn-close-edit-shift" class="icon-btn modal-close-btn" aria-label="Закрыть">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="edit-preview-grid">
+          <div class="edit-preview-item">
+            <span class="edit-preview-label">Пробег</span>
+            <span id="edit-calc-distance" class="edit-preview-value">0.0 км</span>
+          </div>
+          <div class="edit-preview-item">
+            <span class="edit-preview-label">Расхождение</span>
+            <span id="edit-calc-discrepancy" class="edit-preview-value">0.0 км</span>
+          </div>
+          <div class="edit-preview-item">
+            <span class="edit-preview-label">Бензин</span>
+            <span id="edit-calc-fuel-used" class="edit-preview-value">0.00 л</span>
+          </div>
+          <div class="edit-preview-item">
+            <span class="edit-preview-label">Затраты</span>
+            <span id="edit-calc-fuel-cost" class="edit-preview-value">0.00 ₴</span>
+          </div>
+        </div>
+
+        <div id="edit-shift-error" class="form-error" role="alert" hidden></div>
+
+        <form id="edit-shift-form" class="modal-form" novalidate>
+          <input type="hidden" id="edit-shift-id">
+
+          <div class="form-group">
+            <label for="edit-shift-date" class="field-label">Дата смены</label>
+            <input type="date" id="edit-shift-date" class="field-input">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="edit-odo-start" class="field-label">Одометр начало (км)</label>
+              <input type="number" id="edit-odo-start" class="field-input" step="any" inputmode="decimal">
+            </div>
+            <div class="form-group">
+              <label for="edit-odo-end" class="field-label">Одометр конец (км)</label>
+              <input type="number" id="edit-odo-end" class="field-input" step="any" inputmode="decimal">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-odo-app" class="field-label">Одометр приложение (км)</label>
+            <input type="number" id="edit-odo-app" class="field-input" step="any" inputmode="decimal">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="edit-fuel-consumption" class="field-label">Расход (л/100 км)</label>
+              <input type="number" id="edit-fuel-consumption" class="field-input" step="any" inputmode="decimal">
+            </div>
+            <div class="form-group">
+              <label for="edit-fuel-price" class="field-label">Цена за литр</label>
+              <input type="number" id="edit-fuel-price" class="field-input" step="any" inputmode="decimal">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-shift-note" class="field-label">Комментарий</label>
+            <input type="text" id="edit-shift-note" class="field-input" maxlength="140">
+          </div>
+
+          <div class="modal-actions">
+            <button type="submit" id="btn-save-edit-shift" class="btn btn-primary btn-block">Сохранить изменения</button>
+            <button type="button" id="btn-delete-shift" class="btn btn-danger btn-block">Удалить смену</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ARCHIVE ==================== -->
+  <div id="modal-archive" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-archive-title" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="modal-archive-title" class="modal-title">Архив месяцев</h2>
+        <button type="button" id="btn-close-archive" class="icon-btn modal-close-btn" aria-label="Закрыть">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="archive-months-list" class="archive-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: SETTINGS ==================== -->
+  <div id="modal-settings" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title" aria-hidden="true">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <h2 id="modal-settings-title" class="modal-title">Настройки</h2>
+        <button type="button" id="btn-close-settings" class="icon-btn modal-close-btn" aria-label="Закрыть">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="settings-section">
+          <span class="field-label">Валюта</span>
+          <div id="settings-currency-group" class="currency-group" role="group" aria-label="Выбор валюты">
+            <button type="button" class="currency-pill is-active" data-currency="₴">₴</button>
+            <button type="button" class="currency-pill" data-currency="₽">₽</button>
+            <button type="button" class="currency-pill" data-currency="€">€</button>
+            <button type="button" class="currency-pill" data-currency="$">$</button>
+            <button type="button" class="currency-pill" data-currency="₸">₸</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="settings-default-consumption" class="field-label">Расход по умолч. (л/100)</label>
+              <input type="number" id="settings-default-consumption" class="field-input" step="any" inputmode="decimal" placeholder="8.5">
+            </div>
+            <div class="form-group">
+              <label for="settings-default-price" class="field-label">Цена бензина по умолч.</label>
+              <input type="number" id="settings-default-price" class="field-input" step="any" inputmode="decimal" placeholder="55">
+            </div>
+          </div>
+          <button type="button" id="btn-save-settings" class="btn btn-primary btn-block">Сохранить настройки</button>
+        </div>
+
+        <div class="settings-divider"></div>
+
+        <div class="settings-section">
+          <h3 class="subsection-title">Резервная копия (data.json)</h3>
+          <p class="settings-hint">Сохраните файл data.json для резервной копии или загрузите ранее сохранённый data.json (в том числе из Scriptable).</p>
+          <div class="backup-actions">
+            <button type="button" id="btn-export-file" class="btn btn-primary btn-block">Экспорт data.json</button>
+            <button type="button" id="btn-import-file" class="btn btn-secondary btn-block">Импорт data.json</button>
+            <input type="file" id="import-file-input" accept=".json,application/json" hidden>
+          </div>
+          <details class="backup-manual-details">
+            <summary>Копировать / вставить JSON текстом</summary>
+            <div class="backup-manual-body">
+              <button type="button" id="btn-export-json" class="btn btn-secondary btn-block">Копировать JSON</button>
+              <div class="form-group backup-textarea-group">
+                <label for="import-json-input" class="field-label">Импорт из текста JSON</label>
+                <textarea id="import-json-input" class="json-textarea" rows="4" placeholder="Вставьте JSON для восстановления..."></textarea>
+              </div>
+              <button type="button" id="btn-import-json" class="btn btn-secondary btn-block">Импорт из текста</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
